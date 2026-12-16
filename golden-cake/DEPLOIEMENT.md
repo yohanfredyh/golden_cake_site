@@ -49,7 +49,7 @@ Le script affiche un mot de passe provisoire, à changer dès la première conne
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | clé publishable |
    | `SUPABASE_SECRET_KEY` | clé secret (**sensible**) — ou, à défaut, `SUPABASE_SERVICE_ROLE_KEY` avec la clé « service_role » (onglet *Legacy API keys*) |
    | `RATE_LIMIT_SALT` | longue chaîne aléatoire (**sensible**) |
-   | `NEXT_PUBLIC_WHATSAPP_NUMBER` | `221763838297` |
+   | `NEXT_PUBLIC_WHATSAPP_NUMBER` | `221777627202` |
    | `NEXT_PUBLIC_CONTACT_PHONE` | `+221 77 762 72 02` |
    | `NEXT_PUBLIC_OPENING_HOURS` | `Du lundi au samedi, de 10 h à 20 h` |
    | `NEXT_PUBLIC_LOGO_AVAILABLE` | `false` (tant que le logo officiel n'est pas fourni) |
