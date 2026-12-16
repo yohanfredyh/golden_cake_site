@@ -45,7 +45,8 @@ test.describe("Parcours client", () => {
   test("la boutique 3D mène toujours à la version 2D", async ({ page }) => {
     await page.goto("/boutique-3d");
     const heading2d = page.getByRole("heading", { name: "La boutique en version 2D" });
-    const button2d = page.getByRole("button", { name: /version 2D/i }).first();
+    // Bouton de l'écran d'accueil (celui de la barre d'outils est masqué tant qu'on n'est pas entré).
+    const button2d = page.getByRole("button", { name: /Préférer la version 2D/i });
     // Sans 3D (navigateur incompatible), la version 2D s'affiche directement ;
     // sinon, le bouton « version 2D » y mène.
     await expect(heading2d.or(button2d).first()).toBeVisible();
