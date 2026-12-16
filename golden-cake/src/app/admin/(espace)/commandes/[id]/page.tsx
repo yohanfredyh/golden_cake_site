@@ -18,6 +18,9 @@ import { deliveryModes, paymentMethods } from "@/features/checkout/checkout";
 import { formatXOF } from "@/lib/format";
 import { buckets } from "@/lib/supabase/env";
 
+/** Page privée, toujours rendue à la demande (pas de pré-rendu). */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Commande" };
 
 const SIGNED_URL_SECONDS = 15 * 60;
