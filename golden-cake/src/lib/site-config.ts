@@ -29,7 +29,15 @@ export const siteConfig = {
   country: "Sénégal",
   currency: "XOF" as const,
 
-  url: readEnv(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
+  /**
+   * Adresse publique du site. À défaut de NEXT_PUBLIC_SITE_URL, l'adresse de
+   * production fournie par Vercel est utilisée, puis l'adresse locale.
+   */
+  url:
+    readEnv(process.env.NEXT_PUBLIC_SITE_URL) ??
+    (readEnv(process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL)
+      ? `https://${readEnv(process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL)}`
+      : "http://localhost:3000"),
 
   contact: {
     /** Numéro WhatsApp au format international, ex. 221XXXXXXXXX. */
