@@ -46,3 +46,7 @@ dev.log
 supabase/.temp
 supabase/.branches
 supabase-start.log
+
+# Tests de parcours (Playwright)
+/test-results
+/playwright-report
