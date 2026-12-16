@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 
 export type AdminUser = { id: string; email: string };
@@ -9,6 +10,8 @@ export type AdminUser = { id: string; email: string };
  * `getUser()` revalide le jeton auprès de Supabase (pas seulement le cookie).
  */
 export async function getAdmin() {
+  // Données propres à chaque requête : jamais de pré-rendu (la session lit l'heure courante).
+  await connection();
   const supabase = await createSessionClient();
   if (!supabase) return null;
   const { data, error } = await supabase.auth.getUser();
