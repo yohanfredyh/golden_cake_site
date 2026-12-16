@@ -113,6 +113,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limit_hits": {
+                  Row: {
+                    "bucket": string,"created_at": string,"id": number,"key_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"created_at"?: string,"id"?: never,"key_hash": string
+                  }
+                  Update: {
+                    "bucket"?: string,"created_at"?: string,"id"?: never,"key_hash"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"site_settings": {
                   Row: {
                     "address": string | null,"city": string | null,"contact_email": string | null,"contact_phone": string | null,"facebook_url": string | null,"id": number,"instagram_url": string | null,"opening_hours": string | null,"tiktok_url": string | null,"updated_at": string
@@ -147,7 +161,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_admin":
+            "consume_rate_limit":
+{ Args: { "p_bucket": string,"p_key_hash": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "place_order":

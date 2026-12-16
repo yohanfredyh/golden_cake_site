@@ -5,6 +5,7 @@ import { z } from "zod";
 import { CART_LIMITS, cartItemSchema, cartTotals, resolveCartLines } from "@/features/cart/cart-logic";
 import { describeSelections, hasProvisionalPricing } from "@/features/catalog/pricing";
 import { buckets } from "@/lib/supabase/env";
+import { ORDER_LIMITS, consumeRateLimit } from "@/lib/security/rate-limit";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { getAllProducts } from "@/services/catalog";
 import { buildCheckoutSchema, createOrderReference, parseFrDate } from "./checkout";
@@ -18,6 +19,7 @@ import { buildCheckoutSchema, createOrderReference, parseFrDate } from "./checko
  *  - la commande est créée avec la clé secrète, jamais exposée au navigateur ;
  *  - les images sont déposées via des liens signés à usage unique, dans un
  *    espace de stockage privé (taille et type limités par la configuration).
+ *  - le nombre de commandes par client est limité (protection contre les abus) ;
  *  - Aucun paiement n'est effectué ici : il est confirmé avec Golden Cake.
  */
 
@@ -42,7 +44,7 @@ export type SubmitOrderResult =
       provisional: boolean;
       uploads: { itemId: string; path: string; token: string }[];
     }
-  | { ok: false; reason: "not-configured" | "invalid" | "error"; message: string };
+  | { ok: false; reason: "not-configured" | "invalid" | "limited" | "error"; message: string };
 
 /** Date minimale acceptée : la veille (UTC), pour tolérer les fuseaux horaires des clients. */
 function minimumDate(): string {
@@ -57,6 +59,14 @@ export async function submitOrder(payload: unknown): Promise<SubmitOrderResult> 
   if (!parsed.success) return { ok: false, reason: "invalid", message: "Panier invalide : rechargez la page." };
   const values = buildCheckoutSchema(minimumDate()).safeParse(parsed.data.values);
   if (!values.success) return { ok: false, reason: "invalid", message: "Coordonnées invalides : vérifiez le formulaire." };
+
+  if (!(await consumeRateLimit(ORDER_LIMITS))) {
+    return {
+      ok: false,
+      reason: "limited",
+      message: "Trop de commandes envoyées en peu de temps depuis cette connexion. Réessayez plus tard ou envoyez votre commande sur WhatsApp.",
+    };
+  }
 
   const lines = resolveCartLines(parsed.data.items, await getAllProducts());
   const totals = cartTotals(lines);
