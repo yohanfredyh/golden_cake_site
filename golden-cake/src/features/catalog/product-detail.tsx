@@ -3,7 +3,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { IllustrationImage } from "@/components/ui/illustration-image";
+import { ProductImage } from "@/components/ui/product-image";
 import { Container, SectionHeading } from "@/components/ui/layout-primitives";
 import { formatXOF } from "@/lib/format";
 import { illustrations } from "@/lib/illustrations";
@@ -31,7 +31,7 @@ function ProductJsonLd({ product }: { product: Product }) {
     category: categoryLabels[product.category],
     brand: { "@type": "Brand", name: siteConfig.name },
     url: new URL(productPath(product), siteConfig.url).toString(),
-    image: new URL(illustrations[product.image].src.src, siteConfig.url).toString(),
+    image: product.photoUrl ?? new URL(illustrations[product.image].src.src, siteConfig.url).toString(),
     ...(product.priceIsProvisional
       ? {}
       : {
@@ -39,7 +39,7 @@ function ProductJsonLd({ product }: { product: Product }) {
             "@type": "Offer",
             priceCurrency: siteConfig.currency,
             price: product.basePrice,
-            availability: "https://schema.org/InStock",
+            availability: product.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
           },
         }),
   };
@@ -67,8 +67,8 @@ export async function ProductDetail({ product }: { product: Product }) {
 
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <IllustrationImage
-              name={product.image}
+            <ProductImage
+              product={product}
               priority
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="aspect-4/5 rounded-card shadow-soft"
@@ -111,12 +111,22 @@ export async function ProductDetail({ product }: { product: Product }) {
                 <h2 id="perso-title" className="font-display text-2xl">
                   Personnalisez votre création
                 </h2>
-                <ButtonLink href={configuratorPath(product.slug)} variant="secondary" size="sm">
-                  <Eye className="size-4" aria-hidden="true" />
-                  Voir l&apos;aperçu en direct
-                </ButtonLink>
+                {product.available && (
+                  <ButtonLink href={configuratorPath(product.slug)} variant="secondary" size="sm">
+                    <Eye className="size-4" aria-hidden="true" />
+                    Voir l&apos;aperçu en direct
+                  </ButtonLink>
+                )}
               </div>
-              <ProductPurchasePanel product={product} />
+              {product.available ? (
+                <ProductPurchasePanel product={product} />
+              ) : (
+                <p role="status" className="flex gap-3 rounded-2xl border border-sand bg-cream p-5 text-sm leading-relaxed">
+                  <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  Cette création est momentanément indisponible à la commande. Écrivez-nous sur WhatsApp (bouton
+                  en bas de l&apos;écran) pour connaître sa date de retour ou une alternative.
+                </p>
+              )}
             </section>
 
             {product.category === "impression-comestible" && (

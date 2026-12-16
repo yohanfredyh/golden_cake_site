@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { IllustrationImage } from "@/components/ui/illustration-image";
+import { ProductImage } from "@/components/ui/product-image";
 import { formatXOF } from "@/lib/format";
 import type { Product } from "@/types/catalog";
 import { categoryLabels, productPath } from "./constants";
@@ -11,8 +11,8 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-sand/70 bg-ivory shadow-soft transition-[transform,box-shadow] duration-500 ease-luxe hover:-translate-y-1 hover:shadow-lift">
-      <IllustrationImage
-        name={product.image}
+      <ProductImage
+        product={product}
         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
         className="aspect-4/5"
         imageClassName="transition-transform duration-700 ease-luxe group-hover:scale-105"
@@ -34,6 +34,9 @@ export function ProductCard({ product }: { product: Product }) {
             <p className="font-display text-lg">{formatXOF(product.basePrice)}</p>
             {product.priceIsProvisional && (
               <p className="text-[0.7rem] italic text-text-muted">Prix provisoire</p>
+            )}
+            {!product.available && (
+              <p className="text-[0.7rem] font-medium text-red-800">Momentanément indisponible</p>
             )}
           </div>
           <span

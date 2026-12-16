@@ -41,3 +41,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 dev.log
+
+# supabase (état local du CLI, contient des clés de développement)
+supabase/.temp
+supabase/.branches
+supabase-start.log

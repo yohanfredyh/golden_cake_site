@@ -120,6 +120,8 @@ export function buildCheckoutMessage(input: {
   provisionalPrice: boolean;
   /** Images jointes localement (nombre d'impressions avec image). */
   imageCount: number;
+  /** Images déjà transmises avec la commande enregistrée sur le site. */
+  uploadedImageCount?: number;
   format?: MessageFormat;
 }): string {
   const { values, lines } = input;
@@ -138,7 +140,14 @@ export function buildCheckoutMessage(input: {
   ];
 
   const missingImages = lines.filter((l) => l.missingImage).length;
-  const totalImages = input.imageCount + missingImages;
+  const uploaded = Math.min(input.uploadedImageCount ?? 0, input.imageCount);
+  const totalImages = input.imageCount - uploaded + missingImages;
+  const notes = [
+    uploaded > 0
+      ? `${uploaded > 1 ? `Mes ${uploaded} images ont été transmises` : "Mon image a été transmise"} avec la commande enregistrée sur le site.`
+      : null,
+    totalImages > 0 ? `Je vous envoie ${totalImages > 1 ? `les ${totalImages} images` : "l'image"} juste après ce message.` : null,
+  ].filter(Boolean);
   return buildOrderMessage({
     items: lines
       .filter((l) => l.product)
@@ -153,6 +162,6 @@ export function buildCheckoutMessage(input: {
     intro: `Bonjour Golden Cake, voici ma commande n° ${input.reference} :`,
     format: input.format,
     details,
-    note: totalImages > 0 ? `Je vous envoie ${totalImages > 1 ? `les ${totalImages} images` : "l'image"} juste après ce message.` : undefined,
+    note: notes.length ? notes.join("\n") : undefined,
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, CheckCircle2, Download, Info, MessageCircle, Share2, TriangleAlert } from "lucide-react";
+import { CalendarDays, CheckCircle2, Download, Info, LoaderCircle, MessageCircle, Share2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -14,6 +14,8 @@ import { hasProvisionalPricing } from "@/features/catalog/pricing";
 import { useOrderHistory } from "@/features/orders/order-history";
 import { formatXOF } from "@/lib/format";
 import { siteConfig } from "@/lib/site-config";
+import { getBrowserClient } from "@/lib/supabase/browser";
+import { buckets } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 import { buildFittingWhatsAppUrl, openWhatsApp } from "@/lib/whatsapp";
 import type { Product } from "@/types/catalog";
@@ -30,6 +32,7 @@ import {
   type CheckoutValues,
 } from "./checkout";
 import { forgetCustomer, loadCustomer, saveCustomer } from "./customer-memory";
+import { confirmOrderImages, submitOrder } from "./order-actions";
 
 const noSubscription = () => () => {};
 
@@ -107,7 +110,33 @@ function ImageActions({ name, image }: { name: string; image: LoadedCartImage })
   );
 }
 
-export function CheckoutView({ products }: { products: Product[] }) {
+type SentState = {
+  reference: string;
+  url: string;
+  blocked: boolean;
+  /** Commande enregistrée en ligne (visible dans l'administration). */
+  saved: boolean;
+  /** Nombre d'images transmises avec la commande enregistrée. */
+  uploaded: number;
+};
+
+/** Dépose les images d'impression via les liens signés renvoyés par le serveur. */
+async function uploadOrderImages(
+  uploads: { itemId: string; path: string; token: string }[],
+  imageFor: (itemId: string) => LoadedCartImage | undefined,
+) {
+  const client = getBrowserClient();
+  if (!client) return;
+  await Promise.all(
+    uploads.map(async (u) => {
+      const image = imageFor(u.itemId);
+      if (!image) return;
+      await client.storage.from(buckets.orderImages).uploadToSignedUrl(u.path, u.token, image.blob, { contentType: image.type });
+    }),
+  );
+}
+
+export function CheckoutView({ products, backendEnabled }: { products: Product[]; backendEnabled: boolean }) {
   const hydrated = useCartStore((s) => s.hydrated);
   const items = useCartStore((s) => s.items);
   const clear = useCartStore((s) => s.clear);
@@ -115,7 +144,9 @@ export function CheckoutView({ products }: { products: Product[] }) {
   const today = useSyncExternalStore(noSubscription, () => localISODate(new Date()), () => "");
   const schema = useMemo(() => buildCheckoutSchema(today), [today]);
   const images = useCartImages(items.map((i) => i.imageId).filter((id): id is string => Boolean(id)));
-  const [sent, setSent] = useState<{ reference: string; url: string; blocked: boolean } | null>(null);
+  const [sent, setSent] = useState<SentState | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [cleared, setCleared] = useState(false);
   // Coordonnées mémorisées (uniquement si le client l'a demandé lors d'une commande précédente).
   const [saved] = useState(loadCustomer);
@@ -157,12 +188,19 @@ export function CheckoutView({ products }: { products: Product[] }) {
   const provisional = totals.orderable.some((l) => l.product && hasProvisionalPricing(l.product));
   const whatsappReady = Boolean(siteConfig.contact.whatsapp);
 
-  const submit = handleSubmit((values) => {
-    const now = new Date();
-    const reference = createOrderReference(now);
+  /** Construit le message, mémorise la commande sur l'appareil et affiche les étapes suivantes. */
+  function finalize(values: CheckoutValues, reference: string, now: Date, saved: boolean, uploaded: number) {
     const imageCount = lines.filter((l) => l.item.imageId && images[l.item.imageId]).length;
     const url = buildFittingWhatsAppUrl(siteConfig.contact.whatsapp, (format) =>
-      buildCheckoutMessage({ reference, values, lines: totals.orderable, provisionalPrice: provisional, imageCount, format }),
+      buildCheckoutMessage({
+        reference,
+        values,
+        lines: totals.orderable,
+        provisionalPrice: provisional,
+        imageCount,
+        uploadedImageCount: uploaded,
+        format,
+      }),
     );
     if (!url) return;
     if (remember) saveCustomer(values);
@@ -174,8 +212,60 @@ export function CheckoutView({ products }: { products: Product[] }) {
       provisional,
       items: totals.orderable.map((l) => ({ name: l.product?.name ?? l.item.slug, quantity: l.item.quantity })),
     });
-    setSent({ reference, url, blocked: !openWhatsApp(url) });
+    // Commande enregistrée : WhatsApp s'ouvre au clic (une ouverture automatique après
+    // un enregistrement asynchrone serait bloquée par la plupart des navigateurs).
+    setSent({ reference, url, blocked: saved ? false : !openWhatsApp(url), saved, uploaded });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /** Envoi par WhatsApp uniquement (backend non connecté, ou en secours). */
+  const sendByWhatsAppOnly = handleSubmit((values) => {
+    const now = new Date();
+    finalize(values, createOrderReference(now), now, false, 0);
+  });
+
+  const submit = handleSubmit(async (values) => {
+    if (!backendEnabled) {
+      const now = new Date();
+      finalize(values, createOrderReference(now), now, false, 0);
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const imageMeta: Record<string, { type: string; size: number; width: number; height: number }> = {};
+      for (const line of totals.orderable) {
+        const image = line.item.imageId ? images[line.item.imageId] : undefined;
+        if (image && line.item.imageId) {
+          imageMeta[line.item.imageId] = { type: image.type, size: image.blob.size, width: image.width, height: image.height };
+        }
+      }
+      const result = await submitOrder({ values, items: totals.orderable.map((l) => l.item), images: imageMeta });
+      if (!result.ok) {
+        if (result.reason === "not-configured") {
+          const now = new Date();
+          finalize(values, createOrderReference(now), now, false, 0);
+        } else {
+          setSaveError(result.message);
+        }
+        return;
+      }
+      const byItem = new Map(totals.orderable.map((l) => [l.item.id, l.item.imageId ? images[l.item.imageId] : undefined]));
+      let uploaded = 0;
+      if (result.uploads.length) {
+        try {
+          await uploadOrderImages(result.uploads, (itemId) => byItem.get(itemId));
+          uploaded = await confirmOrderImages(result.reference);
+        } catch {
+          uploaded = 0; // les images restent à envoyer sur WhatsApp
+        }
+      }
+      finalize(values, result.reference, new Date(), true, uploaded);
+    } catch {
+      setSaveError("Connexion impossible pour le moment.");
+    } finally {
+      setSaving(false);
+    }
   });
 
   if (cleared) {
@@ -226,23 +316,49 @@ export function CheckoutView({ products }: { products: Product[] }) {
         <div className="flex flex-col gap-2">
           <p className="text-sm tracking-widest uppercase">Référence {sent.reference}</p>
           <h2 id="sent-title" className="font-display text-3xl">
-            Votre commande est prête dans WhatsApp
+            {sent.saved ? "Votre commande est enregistrée" : "Votre commande est prête dans WhatsApp"}
           </h2>
+          {sent.saved && (
+            <p className="text-sm leading-relaxed text-text-muted">
+              Golden Cake a bien reçu votre commande
+              {sent.uploaded > 0 ? (sent.uploaded > 1 ? ` et vos ${sent.uploaded} images` : " et votre image") : ""}.
+              Aucun paiement n&apos;a été effectué : il sera convenu avec vous.
+            </p>
+          )}
         </div>
         <ol className="flex flex-col gap-5 text-sm leading-relaxed">
           <li className="flex gap-3">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold font-medium">1</span>
             <div className="flex flex-col gap-2">
-              <p>
-                Dans WhatsApp, vérifiez le message puis appuyez sur <strong>Envoyer</strong>. La commande n&apos;est
-                transmise à Golden Cake qu&apos;à ce moment-là.
-              </p>
-              <a href={sent.url} target="_blank" rel="noopener noreferrer" className="w-fit font-medium underline decoration-gold underline-offset-4">
-                {sent.blocked ? "Ouvrir WhatsApp (votre navigateur a bloqué l'ouverture)" : "Rouvrir WhatsApp"}
-              </a>
+              {sent.saved ? (
+                <>
+                  <p>
+                    Envoyez aussi le récapitulatif sur WhatsApp : Golden Cake vous y répondra pour confirmer le délai
+                    et le paiement.
+                  </p>
+                  <a
+                    href={sent.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-fit items-center gap-2 rounded-full bg-chocolate px-5 py-2.5 font-medium text-ivory transition-colors hover:bg-chocolate/90"
+                  >
+                    <MessageCircle className="size-4" aria-hidden="true" /> Envoyer sur WhatsApp
+                  </a>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Dans WhatsApp, vérifiez le message puis appuyez sur <strong>Envoyer</strong>. La commande n&apos;est
+                    transmise à Golden Cake qu&apos;à ce moment-là.
+                  </p>
+                  <a href={sent.url} target="_blank" rel="noopener noreferrer" className="w-fit font-medium underline decoration-gold underline-offset-4">
+                    {sent.blocked ? "Ouvrir WhatsApp (votre navigateur a bloqué l'ouverture)" : "Rouvrir WhatsApp"}
+                  </a>
+                </>
+              )}
             </div>
           </li>
-          {printImages.length > 0 && (
+          {printImages.length > sent.uploaded && (
             <li className="flex gap-3">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold font-medium">2</span>
               <div className="flex flex-col gap-3">
@@ -260,7 +376,7 @@ export function CheckoutView({ products }: { products: Product[] }) {
           )}
           <li className="flex gap-3">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold font-medium">
-              {printImages.length > 0 ? 3 : 2}
+              {printImages.length > sent.uploaded ? 3 : 2}
             </span>
             <p>Golden Cake vous répond pour confirmer la commande, le délai et les modalités de paiement.</p>
           </li>
@@ -273,11 +389,13 @@ export function CheckoutView({ products }: { products: Product[] }) {
               setCleared(true);
             }}
           >
-            J&apos;ai envoyé ma commande : vider le panier
+            {sent.saved ? "Terminer : vider le panier" : "J'ai envoyé ma commande : vider le panier"}
           </Button>
-          <Button type="button" variant="ghost" onClick={() => setSent(null)}>
-            Modifier mes informations
-          </Button>
+          {!sent.saved && (
+            <Button type="button" variant="ghost" onClick={() => setSent(null)}>
+              Modifier mes informations
+            </Button>
+          )}
         </div>
       </section>
     );
@@ -427,9 +545,34 @@ export function CheckoutView({ products }: { products: Product[] }) {
               <span className="text-text-muted">(facultatif, effaçable à tout moment)</span>
             </label>
           </div>
+          {saveError && (
+            <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-red-800/30 bg-cream p-4 text-sm">
+              <p className="flex items-start gap-2 text-red-800">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {saveError} Vous pouvez réessayer ou envoyer votre commande uniquement par WhatsApp.
+              </p>
+              {whatsappReady && (
+                <Button type="button" variant="ghost" className="w-fit" onClick={() => void sendByWhatsAppOnly()}>
+                  <MessageCircle className="size-4" aria-hidden="true" /> Envoyer uniquement par WhatsApp
+                </Button>
+              )}
+            </div>
+          )}
           {whatsappReady ? (
-            <Button type="submit" variant="dark" size="lg" className="sm:w-fit">
-              <MessageCircle className="size-4" aria-hidden="true" /> Envoyer ma commande sur WhatsApp
+            <Button type="submit" variant="dark" size="lg" className="sm:w-fit" disabled={saving} aria-busy={saving}>
+              {saving ? (
+                <>
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Enregistrement de la commande…
+                </>
+              ) : backendEnabled ? (
+                <>
+                  <CheckCircle2 className="size-4" aria-hidden="true" /> Valider ma commande
+                </>
+              ) : (
+                <>
+                  <MessageCircle className="size-4" aria-hidden="true" /> Envoyer ma commande sur WhatsApp
+                </>
+              )}
             </Button>
           ) : (
             <p className="text-sm text-red-800">L&apos;envoi de commande est indisponible : le numéro WhatsApp n&apos;est pas configuré.</p>

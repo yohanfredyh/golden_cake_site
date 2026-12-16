@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Container, SectionHeading } from "@/components/ui/layout-primitives";
 import { CheckoutView } from "@/features/checkout/checkout-view";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getAllProducts } from "@/services/catalog";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default async function CheckoutPage() {
     <Container className="flex flex-col gap-10 py-12 sm:py-16">
       <Breadcrumbs items={[{ label: "Mon panier", href: "/panier" }, { label: "Commande" }]} />
       <SectionHeading as="h1" eyebrow="Dernière étape" title="Finaliser ma commande" align="left" />
-      <CheckoutView products={products} />
+      <CheckoutView products={products} backendEnabled={isSupabaseConfigured} />
     </Container>
   );
 }

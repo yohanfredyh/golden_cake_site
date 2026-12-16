@@ -21,7 +21,8 @@ const highlights = [
 ];
 
 async function ConfiguratorLoader({ searchParams }: { searchParams: PageProps<"/personnalisation">["searchParams"] }) {
-  const [products, params] = await Promise.all([getAllProducts(), searchParams]);
+  const [all, params] = await Promise.all([getAllProducts(), searchParams]);
+  const products = all.filter((p) => p.available);
   const requested = parseConfiguratorSlugs(params, products.map((p) => p.slug));
   const editItemId = typeof params.modifier === "string" ? params.modifier.slice(0, 64) : null;
   return <ConfiguratorEntry products={products} initialSlugs={requested} editItemId={editItemId} />;

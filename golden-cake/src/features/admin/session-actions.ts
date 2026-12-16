@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSessionClient } from "@/lib/supabase/server";
 import { DENIED, getAdmin, type ActionResult } from "./auth";
+import { fieldErrors } from "./schemas";
 
 const loginSchema = z.object({
   email: z.email("Adresse e-mail invalide").max(200),
@@ -71,13 +72,4 @@ export async function changePassword(_prev: ActionResult | null, formData: FormD
   const { error } = await admin.supabase.auth.updateUser({ password: parsed.data.next });
   if (error) return { ok: false, message: `Changement impossible : ${error.message}` };
   return { ok: true, message: "Mot de passe modifié." };
-}
-
-function fieldErrors(error: z.ZodError): Record<string, string> {
-  const errors: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = String(issue.path[0] ?? "form");
-    errors[key] ??= issue.message;
-  }
-  return errors;
 }

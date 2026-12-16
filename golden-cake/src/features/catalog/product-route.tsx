@@ -27,7 +27,7 @@ export async function productMetadata(category: ProductCategory, params: SlugPar
   const { slug } = await params;
   const product = await getProductBySlug(category, slug);
   if (!product) return { title: "Création introuvable", robots: { index: false } };
-  const image = illustrations[product.image].src.src;
+  const image = product.photoUrl ?? illustrations[product.image].src.src;
   return {
     title: product.name,
     description: product.shortDescription,

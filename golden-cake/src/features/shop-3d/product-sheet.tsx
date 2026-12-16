@@ -5,7 +5,7 @@ import Link from "next/link";
 import { configuratorPath } from "@/features/configurator/configurator-message";
 import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
-import { IllustrationImage } from "@/components/ui/illustration-image";
+import { ProductImage } from "@/components/ui/product-image";
 import { categoryLabels, occasionLabels, productPath } from "@/features/catalog/constants";
 import { ProductPurchasePanel } from "@/features/catalog/product-purchase-panel";
 import { formatXOF } from "@/lib/format";
@@ -55,8 +55,8 @@ export function ProductSheet({ products }: { products: Product[] }) {
           </div>
 
           <div className="flex flex-col gap-6 p-5 sm:p-7">
-            <IllustrationImage
-              name={product.image}
+            <ProductImage
+              product={product}
               sizes="(min-width: 640px) 36rem, 100vw"
               className="aspect-4/3 rounded-card"
             />
