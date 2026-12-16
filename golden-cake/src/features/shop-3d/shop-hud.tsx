@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { CircleHelp, Home, LayoutGrid, Maximize, Minimize, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -13,7 +13,7 @@ const iconButton =
 
 function HelpPanel({ onClose }: { onClose: () => void }) {
   return (
-    <motion.div
+    <m.div
       role="dialog"
       aria-label="Comment se déplacer"
       initial={{ opacity: 0, y: -8 }}
@@ -39,7 +39,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
         <dt className="font-medium">Produits</dt>
         <dd className="text-text-muted">Cliquer un présentoir ou un cadre pour ouvrir sa fiche</dd>
       </dl>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -101,14 +101,14 @@ export function ShopHud({ onFullscreen, isFullscreen }: { onFullscreen: () => vo
       {/* Astuce de démarrage */}
       <AnimatePresence>
         {showHint && (
-          <motion.p
+          <m.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="pointer-events-none absolute inset-x-0 bottom-40 z-20 mx-auto w-fit max-w-[90%] rounded-full bg-chocolate/85 px-5 py-2 text-center text-xs text-ivory backdrop-blur sm:bottom-28"
           >
             Glissez pour regarder · Touchez le sol pour avancer · Touchez un présentoir pour le découvrir
-          </motion.p>
+          </m.p>
         )}
       </AnimatePresence>
 

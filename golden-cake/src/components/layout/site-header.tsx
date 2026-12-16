@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -69,7 +69,7 @@ export function SiteHeader() {
                   >
                     {item.label}
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="nav-underline"
                         className="absolute inset-x-3 -bottom-0.5 h-px bg-deep-gold"
                       />
@@ -113,7 +113,7 @@ export function SiteHeader() {
 
       <AnimatePresence>
         {open && (
-          <motion.nav
+          <m.nav
             id="mobile-menu"
             aria-label="Navigation mobile"
             initial={{ opacity: 0, height: 0 }}
@@ -127,7 +127,7 @@ export function SiteHeader() {
                 {mainNav.map((item, i) => {
                   const active = isActivePath(pathname, item.href);
                   return (
-                    <motion.li
+                    <m.li
                       key={item.href}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -146,12 +146,12 @@ export function SiteHeader() {
                         {item.label}
                         {active && <span className="size-1.5 rotate-45 bg-gold" aria-hidden="true" />}
                       </Link>
-                    </motion.li>
+                    </m.li>
                   );
                 })}
               </ul>
             </Container>
-          </motion.nav>
+          </m.nav>
         )}
       </AnimatePresence>
     </header>

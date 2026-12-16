@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { DoorOpen, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoldDivider } from "@/components/ui/layout-primitives";
@@ -19,7 +19,7 @@ export function ShopIntro() {
   return (
     <AnimatePresence>
       {!entered && (
-        <motion.div
+        <m.div
           key="intro"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }}
@@ -59,7 +59,7 @@ export function ShopIntro() {
               Préférer la version 2D (catalogue)
             </button>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

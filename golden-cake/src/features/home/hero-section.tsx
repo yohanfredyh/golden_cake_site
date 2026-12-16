@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Box, Sparkles } from "lucide-react";
 import { useRef } from "react";
 import { ButtonLink } from "@/components/ui/button";
@@ -53,7 +53,7 @@ export function HeroSection() {
                 preserveAspectRatio="none"
                 className="absolute -bottom-1 left-0 h-3 w-full text-gold"
               >
-                <motion.path
+                <m.path
                   d="M2 9 C 50 2, 150 2, 198 8"
                   fill="none"
                   stroke="currentColor"
@@ -105,7 +105,7 @@ export function HeroSection() {
         {/* Composition visuelle */}
         <div className="relative mx-auto w-full max-w-md lg:max-w-none">
           {/* Parallaxe (JS) sur le conteneur, entrée (CSS) sur l'enfant : pas de conflit de transform. */}
-          <motion.div style={{ y: archY }} className="relative mx-auto aspect-3/4 w-[82%] max-w-md">
+          <m.div style={{ y: archY }} className="relative mx-auto aspect-3/4 w-[82%] max-w-md">
             <div className="animate-fade-up h-full w-full" style={{ animationDelay: "0.15s" }}>
               <div
                 aria-hidden="true"
@@ -118,9 +118,9 @@ export function HeroSection() {
                 className="h-full w-full rounded-t-full rounded-b-3xl shadow-lift"
               />
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 1, delay: 0.7, ease }}
@@ -134,9 +134,9 @@ export function HeroSection() {
               className="h-full w-full rounded-full"
               imageClassName="object-[center_45%]"
             />
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 1, ease }}
@@ -149,7 +149,7 @@ export function HeroSection() {
               <span className="block font-display text-sm">100 % personnalisé</span>
               Prénom, âge, couleurs, photo…
             </p>
-          </motion.div>
+          </m.div>
         </div>
       </Container>
 

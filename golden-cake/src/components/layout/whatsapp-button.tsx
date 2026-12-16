@@ -16,6 +16,9 @@ export function WhatsAppButton() {
   const pathname = usePathname();
   const url = buildWhatsAppUrl(siteConfig.contact.whatsapp, contextualWhatsAppMessage(pathname, siteConfig.url));
   if (pathname.startsWith("/admin")) return null;
+  // Boutique 3D sur mobile : l'écran est occupé par les commandes de visite,
+  // et les fiches produits y proposent déjà la commande WhatsApp.
+  const hiddenOnMobile = pathname.startsWith("/boutique-3d");
 
   if (!url) {
     if (process.env.NODE_ENV === "production") return null;
@@ -36,7 +39,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Nous écrire sur WhatsApp (nouvel onglet)"
-      className="whatsapp-fab group fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-full bg-chocolate py-3 pr-5 pl-4 text-sm font-medium text-ivory shadow-lift transition-transform duration-300 hover:-translate-y-0.5 sm:right-6 sm:bottom-6"
+      className={`whatsapp-fab group fixed right-4 bottom-4 z-50 ${hiddenOnMobile ? "max-sm:hidden" : ""} flex items-center gap-2 rounded-full bg-chocolate py-3 pr-5 pl-4 text-sm font-medium text-ivory shadow-lift transition-transform duration-300 hover:-translate-y-0.5 sm:right-6 sm:bottom-6`}
     >
       <span className="relative flex size-6 items-center justify-center">
         <span className="absolute inset-0 animate-ping rounded-full bg-pink/40 motion-reduce:hidden" />
