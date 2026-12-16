@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { requireAdmin } from "@/features/admin/auth";
 import { OrderStatusBadge } from "@/features/admin/components/order-status-badge";
 import { AdminPageHeader } from "@/features/admin/components/page-header";
-import { formatDateTimeFr, formatIsoDateFr, isOrderStatus, parsePage } from "@/features/admin/format";
+import { formatDateTimeFr, formatIsoDateFr, isOrderStatus, parsePage, paymentStatusLabel } from "@/features/admin/format";
 import { ORDER_STATUSES } from "@/features/admin/schemas";
 import { deliveryModes } from "@/features/checkout/checkout";
 import { formatXOF } from "@/lib/format";
@@ -23,7 +23,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   let query = supabase
     .from("orders")
-    .select("id, reference, customer_name, customer_phone, delivery, desired_date, total, price_is_provisional, status, created_at", { count: "exact" })
+    .select("id, reference, customer_name, customer_phone, delivery, desired_date, total, price_is_provisional, status, payment_status, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
   if (status) query = query.eq("status", status);
@@ -90,7 +90,10 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                     <td className="px-4 py-3">{deliveryModes[o.delivery as keyof typeof deliveryModes] ?? o.delivery}</td>
                     <td className="px-4 py-3">
                       {formatXOF(o.total)}
-                      {o.price_is_provisional && <span className="block text-xs text-text-muted">prix provisoire</span>}
+                      <span className={o.payment_status === "recu" ? "block text-xs text-emerald-800" : "block text-xs text-text-muted"}>
+                        {paymentStatusLabel(o.payment_status)}
+                        {o.price_is_provisional && " · prix provisoire"}
+                      </span>
                     </td>
                     <td className="px-4 py-3"><OrderStatusBadge status={o.status} /></td>
                     <td className="px-4 py-3 text-xs text-text-muted">{formatDateTimeFr(o.created_at)}</td>

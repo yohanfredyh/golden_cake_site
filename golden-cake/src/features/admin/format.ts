@@ -1,5 +1,5 @@
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { ORDER_STATUSES, type OrderStatus } from "./schemas";
+import { ORDER_STATUSES, PAYMENT_STATUSES, type OrderStatus } from "./schemas";
 
 /** Utilitaires d'affichage de l'administration (purs, testables). */
 
@@ -9,6 +9,10 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
 
 export function orderStatusLabel(value: string): string {
   return isOrderStatus(value) ? ORDER_STATUSES[value] : value;
+}
+
+export function paymentStatusLabel(value: string): string {
+  return Object.hasOwn(PAYMENT_STATUSES, value) ? PAYMENT_STATUSES[value as keyof typeof PAYMENT_STATUSES] : value;
 }
 
 /**

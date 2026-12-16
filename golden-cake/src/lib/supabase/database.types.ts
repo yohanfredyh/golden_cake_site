@@ -87,14 +87,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address": string | null,"admin_note": string | null,"city": string | null,"created_at": string,"customer_email": string | null,"customer_name": string,"customer_phone": string,"delivery": string,"desired_date": string,"id": string,"notes": string | null,"payment_method": string,"price_is_provisional": boolean,"reference": string,"status": string,"total": number,"updated_at": string
+                    "address": string | null,"admin_note": string | null,"city": string | null,"created_at": string,"customer_email": string | null,"customer_name": string,"customer_phone": string,"delivery": string,"desired_date": string,"id": string,"notes": string | null,"paid_at": string | null,"payment_method": string,"payment_reference": string | null,"payment_status": string,"price_is_provisional": boolean,"reference": string,"status": string,"total": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"admin_note"?: string | null,"city"?: string | null,"created_at"?: string,"customer_email"?: string | null,"customer_name": string,"customer_phone": string,"delivery": string,"desired_date": string,"id"?: string,"notes"?: string | null,"payment_method": string,"price_is_provisional"?: boolean,"reference": string,"status"?: string,"total": number,"updated_at"?: string
+                    "address"?: string | null,"admin_note"?: string | null,"city"?: string | null,"created_at"?: string,"customer_email"?: string | null,"customer_name": string,"customer_phone": string,"delivery": string,"desired_date": string,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"payment_method": string,"payment_reference"?: string | null,"payment_status"?: string,"price_is_provisional"?: boolean,"reference": string,"status"?: string,"total": number,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"admin_note"?: string | null,"city"?: string | null,"created_at"?: string,"customer_email"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery"?: string,"desired_date"?: string,"id"?: string,"notes"?: string | null,"payment_method"?: string,"price_is_provisional"?: boolean,"reference"?: string,"status"?: string,"total"?: number,"updated_at"?: string
+                    "address"?: string | null,"admin_note"?: string | null,"city"?: string | null,"created_at"?: string,"customer_email"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery"?: string,"desired_date"?: string,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"payment_method"?: string,"payment_reference"?: string | null,"payment_status"?: string,"price_is_provisional"?: boolean,"reference"?: string,"status"?: string,"total"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     

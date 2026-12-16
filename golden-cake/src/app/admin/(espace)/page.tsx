@@ -3,7 +3,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { requireAdmin } from "@/features/admin/auth";
 import { OrderStatusBadge } from "@/features/admin/components/order-status-badge";
-import { AdminPageHeader } from "@/features/admin/components/page-header";
+import { AdminPageHeader, Notice } from "@/features/admin/components/page-header";
 import { formatDateTimeFr } from "@/features/admin/format";
 import { formatXOF } from "@/lib/format";
 
@@ -11,9 +11,10 @@ export default async function AdminDashboardPage() {
   const { supabase } = await requireAdmin();
   const head = { count: "exact", head: true } as const;
 
-  const [newOrders, inProgress, products, unavailable, testimonials, gallery, latest] = await Promise.all([
+  const [newOrders, inProgress, toCollect, products, unavailable, testimonials, gallery, latest] = await Promise.all([
     supabase.from("orders").select("id", head).eq("status", "nouvelle"),
     supabase.from("orders").select("id", head).in("status", ["confirmee", "en-preparation", "prete"]),
+    supabase.from("orders").select("id", head).in("payment_status", ["a-recevoir", "acompte"]).neq("status", "annulee"),
     supabase.from("products").select("id", head).eq("published", true),
     supabase.from("products").select("id", head).eq("published", true).eq("available", false),
     supabase.from("testimonials").select("id", head).eq("published", true),
@@ -28,6 +29,7 @@ export default async function AdminDashboardPage() {
   const stats = [
     { label: "Nouvelles commandes", value: newOrders.count, href: "/admin/commandes?statut=nouvelle" },
     { label: "Commandes en cours", value: inProgress.count, href: "/admin/commandes" },
+    { label: "Paiements à recevoir", value: toCollect.count, href: "/admin/commandes" },
     { label: "Produits en ligne", value: products.count, href: "/admin/produits" },
     { label: "Produits indisponibles", value: unavailable.count, href: "/admin/produits" },
     { label: "Témoignages publiés", value: testimonials.count, href: "/admin/temoignages" },
@@ -37,6 +39,10 @@ export default async function AdminDashboardPage() {
   return (
     <>
       <AdminPageHeader title="Tableau de bord" description="Vue d'ensemble de la boutique." />
+      <Notice tone="warning">
+        Paiement en ligne non connecté : les règlements se confirment sur WhatsApp et se notent dans chaque commande.{" "}
+        <Link href="/admin/paiement" className="underline underline-offset-4">En savoir plus</Link>
+      </Notice>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="rounded-card border border-sand/70 bg-ivory p-5 shadow-soft hover:shadow-lift">

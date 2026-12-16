@@ -160,7 +160,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/comma
                   </div>
                 )}
                 <div>
-                  <dt className="text-text-muted">Paiement souhaité</dt>
+                  <dt className="text-text-muted">Moyen de paiement choisi</dt>
                   <dd>{paymentMethods[order.payment_method as keyof typeof paymentMethods] ?? order.payment_method}</dd>
                 </div>
                 {order.notes && (
@@ -175,7 +175,16 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/comma
           <Card>
             <CardBody className="flex flex-col gap-3">
               <h2 className="font-display text-xl">Suivi</h2>
-              <OrderForm id={order.id} status={order.status} adminNote={order.admin_note} />
+              {order.paid_at && (
+                <p className="text-sm text-emerald-800">Payée le {formatDateTimeFr(order.paid_at)}</p>
+              )}
+              <OrderForm
+                id={order.id}
+                status={order.status}
+                paymentStatus={order.payment_status}
+                paymentReference={order.payment_reference}
+                adminNote={order.admin_note}
+              />
             </CardBody>
           </Card>
         </div>

@@ -190,7 +190,19 @@ export const ORDER_STATUSES = {
 
 export type OrderStatus = keyof typeof ORDER_STATUSES;
 
+/** Suivi du paiement, saisi par l'équipe (aucun paiement en ligne n'est encore connecté). */
+export const PAYMENT_STATUSES = {
+  "a-recevoir": "À recevoir",
+  acompte: "Acompte reçu",
+  recu: "Payée",
+  rembourse: "Remboursée",
+} as const;
+
+export type PaymentStatus = keyof typeof PAYMENT_STATUSES;
+
 export const orderUpdateSchema = z.object({
   status: z.enum(Object.keys(ORDER_STATUSES) as [OrderStatus, ...OrderStatus[]], { error: "Statut invalide" }),
+  payment_status: z.enum(Object.keys(PAYMENT_STATUSES) as [PaymentStatus, ...PaymentStatus[]], { error: "Statut de paiement invalide" }),
+  payment_reference: optionalText(120),
   admin_note: optionalText(2000),
 });
