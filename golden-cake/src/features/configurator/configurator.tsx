@@ -483,6 +483,16 @@ export function Configurator({
           Personnalisez {items.length > 1 ? "chaque création" : "votre création"}
         </StepTitle>
 
+        {/* Visible là où la page remonte quand une création est incomplète. */}
+        {orderError && (
+          <p role="alert" className="flex items-start gap-3 rounded-2xl border border-red-800/30 bg-red-50 p-4 text-sm font-medium text-red-900">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              {orderError} Rien n&apos;a encore été ajouté au panier : complétez puis cliquez à nouveau.
+            </span>
+          </p>
+        )}
+
         {items.length > 1 && (
           <div role="tablist" aria-label="Créations sélectionnées" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {items.map((item, index) => {
@@ -595,7 +605,7 @@ export function Configurator({
           </p>
 
           {orderError && (
-            <p role="alert" className="flex items-start gap-2 text-sm font-medium text-red-800">
+            <p className="flex items-start gap-2 text-sm font-medium text-red-800">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {orderError}
             </p>
