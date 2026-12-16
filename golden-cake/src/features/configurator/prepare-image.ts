@@ -28,7 +28,10 @@ export class ImageImportError extends Error {}
  * 3. Redessin sur un canvas et ré-encodage : les métadonnées EXIF (GPS, appareil),
  *    profils et données annexes sont supprimés ; l'orientation est appliquée.
  */
-export async function prepareImage(file: File): Promise<PreparedImage> {
+export async function prepareImage(
+  file: File,
+  { maxSide = IMAGE_RULES.outputMaxSide }: { maxSide?: number } = {},
+): Promise<PreparedImage> {
   const header = new Uint8Array(await file.slice(0, IMAGE_RULES.headerBytes).arrayBuffer());
   const check = checkImageFile({ size: file.size, name: file.name, header });
   if (!check.ok) throw new ImageImportError(check.error);
@@ -44,7 +47,7 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
     const dimError = checkDimensions({ width: bitmap.width, height: bitmap.height });
     if (dimError) throw new ImageImportError(dimError);
 
-    const out = outputDimensions({ width: bitmap.width, height: bitmap.height });
+    const out = outputDimensions({ width: bitmap.width, height: bitmap.height }, maxSide);
     const canvas = document.createElement("canvas");
     canvas.width = out.width;
     canvas.height = out.height;
