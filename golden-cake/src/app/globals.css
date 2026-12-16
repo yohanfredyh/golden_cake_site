@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/*
+ * ─────────────────────────────────────────────────────────────
+ * GOLDEN CAKE — Design tokens (charte graphique officielle)
+ * Miroir de src/styles/tokens.ts — vérifié par tokens.test.ts
+ * ─────────────────────────────────────────────────────────────
+ *
+ * Règles de contraste (WCAG AA) :
+ *  - Texte sur fond doré : toujours chocolate (5.9:1), jamais ivory (1.96:1).
+ *  - warm-gray : grands textes / éléments décoratifs uniquement (3.5:1).
+ *  - gold / deep-gold : filets, ornements, icônes décoratives — pas de texte.
+ */
+@theme {
+  /* Couleurs principales */
+  --color-pink: #E8BFC8;
+  --color-cream: #FFF5E9;
+  --color-gold: #D5B47A;
+  --color-chocolate: #49332F;
+  --color-ivory: #FFFEFA;
+
+  /* Couleurs secondaires */
+  --color-rose: #F3DDE0;
+  --color-sand: #E8D9C5;
+  --color-deep-gold: #B58A4A;
+  --color-nude: #D9A6AE;
+  --color-warm-gray: #8C817B;
+
+  /* Rôles sémantiques (règles d'utilisation de la charte) */
+  --color-background: var(--color-cream);
+  --color-surface: var(--color-ivory);
+  --color-heading: var(--color-chocolate);
+  --color-text: var(--color-chocolate);
+  /* Chocolat atténué pour les textes secondaires — contraste ≥ 4.5:1 sur cream et ivory */
+  --color-text-muted: color-mix(in srgb, var(--color-chocolate) 80%, var(--color-cream));
+  --color-accent: var(--color-pink);
+  --color-divider: var(--color-sand);
+
+  /* Ombres douces, teintées chocolat */
+  --shadow-soft: 0 1px 2px rgb(73 51 47 / 0.04), 0 8px 24px -8px rgb(73 51 47 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(73 51 47 / 0.05), 0 18px 40px -12px rgb(73 51 47 / 0.22);
+
+  --radius-card: 1.25rem;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-poppins), "Poppins", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-heading);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--color-pink);
+    color: var(--color-chocolate);
+  }
+
+  /* Anneau de focus visible : chocolat (le doré n'est pas assez contrasté sur cream) */
+  :focus-visible {
+    outline: 2px solid var(--color-chocolate);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Entrée en fondu ascendant, en CSS pur : démarre avant l'hydratation React (meilleur LCP). */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-fade-up {
+  animation: fade-up 0.9s var(--ease-luxe) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Barre de chargement indéterminée (boutique 3D) */
+@keyframes shop-loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+/* Fond décoratif doux rose → crème → champagne (usage parcimonieux, règle 9) */
+@utility bg-luxe-gradient {
+  background-image: radial-gradient(
+      120% 80% at 10% 0%,
+      color-mix(in srgb, var(--color-pink) 45%, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      90% 70% at 100% 100%,
+      color-mix(in srgb, var(--color-gold) 30%, transparent) 0%,
+      transparent 60%
+    );
+}
+
+/* Boutique 3D : sur mobile, le bouton WhatsApp flottant remonte au-dessus de la navigation entre espaces. */
+@media (width < 40rem) {
+  body:has([data-shop-3d]) .whatsapp-fab {
+    bottom: 5.25rem;
+  }
+}
