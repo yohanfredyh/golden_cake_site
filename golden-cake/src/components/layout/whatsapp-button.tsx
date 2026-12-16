@@ -15,6 +15,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 export function WhatsAppButton() {
   const pathname = usePathname();
   const url = buildWhatsAppUrl(siteConfig.contact.whatsapp, contextualWhatsAppMessage(pathname, siteConfig.url));
+  if (pathname.startsWith("/admin")) return null;
 
   if (!url) {
     if (process.env.NODE_ENV === "production") return null;

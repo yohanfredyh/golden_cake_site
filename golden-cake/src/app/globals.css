@@ -143,3 +143,8 @@
     bottom: 5.25rem;
   }
 }
+
+/* Espace d'administration : la navigation et le pied de page du site public sont masqués. */
+body:has([data-admin]) :is([data-site-header], [data-site-footer]) {
+  display: none;
+}

@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Container, SectionHeading } from "@/components/ui/layout-primitives";
 import { ContactForm } from "@/features/contact/contact-form";
-import { siteConfig } from "@/lib/site-config";
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { siteConfig } from "@/lib/site-config";
+import { getContactInfo } from "@/services/site-content";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -25,8 +26,8 @@ function InfoCard({ icon, title, children }: { icon: ReactNode; title: string; c
   );
 }
 
-export default function ContactPage() {
-  const { contact } = siteConfig;
+export default async function ContactPage() {
+  const contact = await getContactInfo();
   const whatsappUrl = buildWhatsAppUrl(contact.whatsapp, DEFAULT_WHATSAPP_MESSAGE);
   const phoneDigits = contact.phone?.replace(/\D/g, "");
   const address = [contact.address, contact.city].filter(Boolean).join(", ");

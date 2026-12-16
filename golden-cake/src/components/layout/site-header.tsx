@@ -42,6 +42,7 @@ export function SiteHeader() {
 
   return (
     <header
+      data-site-header=""
       className={cn(
         "sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-500",
         scrolled || open

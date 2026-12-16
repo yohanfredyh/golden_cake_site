@@ -3,14 +3,16 @@ import { Container, GoldDivider } from "@/components/ui/layout-primitives";
 import { footerNav } from "@/lib/navigation";
 import { siteConfig } from "@/lib/site-config";
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { getContactInfo } from "@/services/site-content";
 import { Logo } from "./logo";
 
 function Pending() {
   return <span className="italic text-ivory/60">À configurer</span>;
 }
 
-export function SiteFooter() {
-  const { contact, social } = siteConfig;
+export async function SiteFooter() {
+  const contact = await getContactInfo();
+  const { social } = contact;
   const whatsappUrl = buildWhatsAppUrl(contact.whatsapp, DEFAULT_WHATSAPP_MESSAGE);
   const socialLinks = [
     { label: "Instagram", href: social.instagram },
@@ -19,7 +21,7 @@ export function SiteFooter() {
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
   return (
-    <footer className="mt-auto bg-chocolate text-ivory">
+    <footer data-site-footer="" className="mt-auto bg-chocolate text-ivory">
       <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-4">
           <div className="w-fit rounded-2xl bg-cream px-5 py-3">
